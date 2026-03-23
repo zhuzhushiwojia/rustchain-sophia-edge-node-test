@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  sophia-edge-node:
+    image: scottcjn/sophia-edge-node:latest
+    container_name: sophia-edge-node
+    restart: unless-stopped
+    environment:
+      - NODE_ID=${NODE_ID:-edge-node-001}
+      - NETWORK=${NETWORK:-testnet}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - DATA_DIR=/app/data
+      - RPC_ENDPOINT=${RPC_ENDPOINT:-http://localhost:8545}
+    volumes:
+      - sophia_data:/app/data
+      - ./config:/app/config:ro
+    ports:
+      - "${API_PORT:-3000}:3000"
+      - "${METRICS_PORT:-9090}:9090"
+    networks:
+      - rustchain_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  rustchain_network:
+    driver: bridge
+
+volumes:
+  sophia_data:
+    driver: local
